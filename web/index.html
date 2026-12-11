@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinWise | Personal Finance & Budget System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#E3DAC9] text-[#183630] font-sans min-h-screen">
+
+  <!-- Navbar -->
+  <nav class="bg-[#183630] text-[#E3DAC9] shadow-md border-b border-[#E5C690]/30">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center space-x-2.5">
+      <span class="text-2xl font-bold tracking-tight text-[#E3DAC9]">FinWise</span>
+      <span class="text-xs bg-[#E5C690] text-[#183630] font-semibold px-2.5 py-0.5 rounded-full">
+        Budget System
+      </span>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- Spend Limit & Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-[#F6F2EA] p-5 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between">
+        <label for="budgetInput" class="text-xs uppercase font-bold tracking-wider text-[#183630]/65 block">
+          Spend Limit (₹)
+        </label>
+        <div class="flex items-center space-x-1.5 mt-2">
+          <input id="budgetInput" type="number" min="0" step="any"
+            class="w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-[#E3DAC9]/65 text-[#183630] text-sm font-extrabold border border-[#183630]/25 focus:outline-none focus:ring-2 focus:ring-[#183630]" />
+          <button onclick="updateBudget()"
+            class="bg-[#183630] hover:bg-[#183630]/90 text-[#E5C690] text-xs px-3 py-2 rounded-lg font-bold transition shadow-sm shrink-0">
+            Set
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#F6F2EA] p-5 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between">
+        <p class="text-xs uppercase font-bold tracking-wider text-[#183630]/65">Net Balance</p>
+        <p id="netBalance" class="text-2xl font-extrabold text-[#183630] mt-2">₹0</p>
+      </div>
+
+      <div class="bg-[#F6F2EA] p-5 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between">
+        <p class="text-xs uppercase font-bold tracking-wider text-[#183630]/65">Total Income</p>
+        <p id="totalIncome" class="text-2xl font-extrabold text-[#183630] mt-2">₹0</p>
+      </div>
+
+      <div class="bg-[#F6F2EA] p-5 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between">
+        <p class="text-xs uppercase font-bold tracking-wider text-[#183630]/65">Total Expenses</p>
+        <p id="totalExpense" class="text-2xl font-extrabold text-[#183630] mt-2">₹0</p>
+      </div>
+
+      <div class="bg-[#F6F2EA] p-5 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between">
+        <p class="text-xs uppercase font-bold tracking-wider text-[#183630]/65">Budget Remaining</p>
+        <p id="budgetRemaining" class="text-2xl font-extrabold text-[#183630] mt-2">₹0</p>
+      </div>
+    </div>
+
+    <!-- Budget Meter & Smart Tip -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="md:col-span-2 bg-[#F6F2EA] p-6 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="font-bold text-[#183630]">Spend Limit Usage</h2>
+            <span id="budgetPercentText" class="text-sm font-extrabold text-[#183630] bg-[#E5C690]/60 px-2.5 py-0.5 rounded-full">0%</span>
+          </div>
+          <div class="w-full bg-[#E3DAC9] border border-[#183630]/15 rounded-full h-4 overflow-hidden">
+            <div id="budgetBar" class="bg-[#183630] h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        <p id="budgetStatusMsg" class="text-sm text-[#183630]/80 mt-3">Loading spend limit status...</p>
+      </div>
+
+      <div class="bg-[#E5C690] border border-[#183630]/20 p-6 rounded-xl shadow-sm flex flex-col justify-between">
+        <div>
+          <h3 class="text-xs font-extrabold text-[#183630] uppercase tracking-wider">Budget-Friendly Tip</h3>
+          <p id="smartTip" class="text-sm text-[#183630] mt-2 leading-relaxed font-medium">
+            Analyzing your spending categories...
+          </p>
+        </div>
+        <div class="mt-4 pt-2 border-t border-[#183630]/15 text-[11px] font-semibold text-[#183630]/75 uppercase tracking-wide">
+          Smart Insights
+        </div>
+      </div>
+    </div>
+
+    <!-- Form & Ledger -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Add Transaction Form -->
+      <div class="bg-[#F6F2EA] p-6 rounded-xl shadow-sm border border-[#183630]/15 h-fit">
+        <h2 class="text-lg font-bold text-[#183630] mb-4">Add Transaction</h2>
+        <form id="transactionForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-[#183630]/75 uppercase mb-1">Title</label>
+            <input type="text" id="title" required placeholder="e.g., Lunch, Stipend, Books"
+              class="w-full px-3 py-2 bg-[#E3DAC9]/50 border border-[#183630]/25 rounded-lg text-sm text-[#183630] placeholder-[#183630]/45 focus:ring-2 focus:ring-[#183630] focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-[#183630]/75 uppercase mb-1">Amount (₹)</label>
+              <input type="number" id="amount" required min="0.01" step="any" placeholder="500"
+                class="w-full px-3 py-2 bg-[#E3DAC9]/50 border border-[#183630]/25 rounded-lg text-sm text-[#183630] placeholder-[#183630]/45 focus:ring-2 focus:ring-[#183630] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#183630]/75 uppercase mb-1">Type</label>
+              <select id="type"
+                class="w-full px-3 py-2 bg-[#E3DAC9]/50 border border-[#183630]/25 rounded-lg text-sm text-[#183630] focus:ring-2 focus:ring-[#183630] focus:outline-none">
+                <option value="expense">Expense (-)</option>
+                <option value="income">Income (+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-[#183630]/75 uppercase mb-1">Category</label>
+              <select id="category"
+                class="w-full px-3 py-2 bg-[#E3DAC9]/50 border border-[#183630]/25 rounded-lg text-sm text-[#183630] focus:ring-2 focus:ring-[#183630] focus:outline-none">
+                <option value="Food">Food & Dining</option>
+                <option value="Transport">Transport</option>
+                <option value="Bills">Bills & Utilities</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Income">Salary / Allowance</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#183630]/75 uppercase mb-1">Date</label>
+              <input type="date" id="date" required
+                class="w-full px-3 py-2 bg-[#E3DAC9]/50 border border-[#183630]/25 rounded-lg text-sm text-[#183630] focus:ring-2 focus:ring-[#183630] focus:outline-none" />
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full bg-[#183630] hover:bg-[#183630]/90 text-[#E5C690] font-bold py-2.5 rounded-lg text-sm transition shadow-sm">
+            + Add Activity
+          </button>
+        </form>
+      </div>
+
+      <!-- Transaction Ledger -->
+      <div class="lg:col-span-2 bg-[#F6F2EA] p-6 rounded-xl shadow-sm border border-[#183630]/15 flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-bold text-[#183630]">Recent Transactions</h2>
+            <select id="filterCategory" onchange="renderDashboard()"
+              class="text-xs font-semibold bg-[#E3DAC9] border border-[#183630]/25 rounded-lg px-2.5 py-1.5 text-[#183630] focus:outline-none">
+              <option value="All">All Categories</option>
+              <option value="Food">Food & Dining</option>
+              <option value="Transport">Transport</option>
+              <option value="Bills">Bills & Utilities</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Income">Income</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-[#183630]/15 text-xs text-[#183630]/65 uppercase">
+                  <th class="py-2.5">Title</th>
+                  <th class="py-2.5">Category</th>
+                  <th class="py-2.5">Date</th>
+                  <th class="py-2.5 text-right">Amount</th>
+                  <th class="py-2.5 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="transactionTable" class="divide-y divide-[#183630]/10 text-sm"></tbody>
+              <tfoot id="transactionFoot" class="border-t-2 border-[#183630]/20 text-sm font-bold"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Category Totals Summary at Bottom -->
+        <div class="pt-4 border-t border-[#183630]/15">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#183630]/75">
+              Category Totals (Sum of Transactions)
+            </h3>
+            <span class="text-[11px] text-[#183630]/60">Income (+₹) &amp; Expense (-₹) combined per category</span>
+          </div>
+          <div id="categoryTotalsBox" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let state = { monthlyBudget: 0, transactions: [] };
+    document.getElementById('date').valueAsDate = new Date();
+
+    function formatSignedRupees(val) {
+      const absStr = Math.abs(val).toLocaleString();
+      if (val > 0) return `+₹${absStr}`;
+      if (val < 0) return `-₹${absStr}`;
+      return `₹0`;
+    }
+
+    async function loadFinanceData() {
+      const res = await fetch('/api/finance');
+      state = await res.json();
+      document.getElementById('budgetInput').value = state.monthlyBudget;
+      renderDashboard();
+    }
+
+    async function updateBudget() {
+      const newBudget = parseFloat(document.getElementById('budgetInput').value);
+      if (isNaN(newBudget) || newBudget < 0) return alert('Enter a valid spend limit.');
+
+      const res = await fetch('/api/budget', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ monthlyBudget: newBudget })
+      });
+
+      if (res.ok) {
+        state.monthlyBudget = newBudget;
+        renderDashboard();
+      }
+    }
+
+    document.getElementById('transactionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('title').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        type: document.getElementById('type').value,
+        category: document.getElementById('category').value,
+        date: document.getElementById('date').value
+      };
+
+      const res = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        const created = await res.json();
+        state.transactions.unshift(created);
+        e.target.reset();
+        document.getElementById('date').valueAsDate = new Date();
+        renderDashboard();
+      }
+    });
+
+    async function deleteTransaction(id) {
+      const res = await fetch(`/api/transactions/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        renderDashboard();
+      }
+    }
+
+    function renderDashboard() {
+      let income = 0;
+      let expense = 0;
+      const expenseByCategory = {};
+      const netByCategory = {};
+
+      state.transactions.forEach(t => {
+        const signed = t.type === 'income' ? t.amount : -t.amount;
+        netByCategory[t.category] = (netByCategory[t.category] || 0) + signed;
+
+        if (t.type === 'income') {
+          income += t.amount;
+        } else {
+          expense += t.amount;
+          expenseByCategory[t.category] = (expenseByCategory[t.category] || 0) + t.amount;
+        }
+      });
+
+      const balance = income - expense;
+      const remaining = state.monthlyBudget - expense;
+      const usagePercent = state.monthlyBudget > 0 ? Math.min(Math.round((expense / state.monthlyBudget) * 100), 100) : 0;
+
+      document.getElementById('netBalance').textContent = `₹${balance.toLocaleString()}`;
+      document.getElementById('totalIncome').textContent = `₹${income.toLocaleString()}`;
+      document.getElementById('totalExpense').textContent = `₹${expense.toLocaleString()}`;
+
+      const remEl = document.getElementById('budgetRemaining');
+      remEl.textContent = `₹${remaining.toLocaleString()}`;
+      remEl.className = `text-2xl font-extrabold mt-2 ${remaining < 0 ? 'underline decoration-[#E5C690] decoration-4' : 'text-[#183630]'}`;
+
+      const bar = document.getElementById('budgetBar');
+      const statusMsg = document.getElementById('budgetStatusMsg');
+      document.getElementById('budgetPercentText').textContent = `${usagePercent}%`;
+      bar.style.width = `${usagePercent}%`;
+
+      if (remaining < 0) {
+        bar.className = 'bg-[#E5C690] border-r-4 border-[#183630] h-4 rounded-full transition-all duration-500';
+        statusMsg.textContent = `Alert: Over spend limit by ₹${Math.abs(remaining).toLocaleString()}!`;
+        statusMsg.className = 'text-sm text-[#183630] font-bold mt-3';
+      } else if (usagePercent >= 80) {
+        bar.className = 'bg-[#E5C690] h-4 rounded-full transition-all duration-500';
+        statusMsg.textContent = 'Caution: Over 80% of spend limit used.';
+        statusMsg.className = 'text-sm text-[#183630] font-semibold mt-3';
+      } else {
+        bar.className = 'bg-[#183630] h-4 rounded-full transition-all duration-500';
+        statusMsg.textContent = 'On track within your spend limit.';
+        statusMsg.className = 'text-sm text-[#183630]/80 mt-3';
+      }
+
+      const topCategory = Object.keys(expenseByCategory).sort((a, b) => expenseByCategory[b] - expenseByCategory[a])[0];
+      const tipEl = document.getElementById('smartTip');
+      if (!topCategory) {
+        tipEl.textContent = 'Add expenses to get category-level savings insights.';
+      } else if (remaining < 0) {
+        tipEl.textContent = `Top spend is ${topCategory} (₹${expenseByCategory[topCategory].toLocaleString()}). Pause non-essential ${topCategory.toLowerCase()} spending for now.`;
+      } else {
+        tipEl.textContent = `Top spend is ${topCategory} (₹${expenseByCategory[topCategory].toLocaleString()}). Cutting 15% saves ₹${Math.round(expenseByCategory[topCategory] * 0.15).toLocaleString()}.`;
+      }
+
+      const filter = document.getElementById('filterCategory').value;
+      const tbody = document.getElementById('transactionTable');
+      const tfoot = document.getElementById('transactionFoot');
+      tbody.innerHTML = '';
+      tfoot.innerHTML = '';
+
+      const filteredTx = filter === 'All'
+        ? state.transactions
+        : state.transactions.filter(t => t.category === filter);
+
+      if (filteredTx.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[#183630]/55">No transactions found.</td></tr>`;
+      } else {
+        let filteredSum = 0;
+        filteredTx.forEach(t => {
+          const isIncome = t.type === 'income';
+          filteredSum += isIncome ? t.amount : -t.amount;
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-[#E3DAC9]/45 transition';
+          row.innerHTML = `
+            <td class="py-3 font-semibold text-[#183630]">${t.title}</td>
+            <td class="py-3">
+              <span class="bg-[#E3DAC9] text-[#183630] border border-[#183630]/15 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                ${t.category}
+              </span>
+            </td>
+            <td class="py-3 text-[#183630]/70 text-xs">${t.date}</td>
+            <td class="py-3 text-right font-bold">
+              <span class="${isIncome ? 'bg-[#183630] text-[#E5C690]' : 'bg-[#E5C690]/70 text-[#183630]'} px-2 py-0.5 rounded text-xs">
+                ${isIncome ? '+' : '-'}₹${t.amount.toLocaleString()}
+              </span>
+            </td>
+            <td class="py-3 text-center">
+              <button onclick="deleteTransaction(${t.id})" class="text-[#183630]/60 hover:text-[#183630] underline text-xs font-semibold">
+                Delete
+              </button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        const label = filter === 'All' ? 'All Shown Total' : `${filter} Total`;
+        tfoot.innerHTML = `
+          <tr class="bg-[#E3DAC9]/40">
+            <td colspan="3" class="py-2.5 px-2 text-[#183630]">${label}</td>
+            <td class="py-2.5 text-right">
+              <span class="${filteredSum >= 0 ? 'bg-[#183630] text-[#E5C690]' : 'bg-[#E5C690] text-[#183630]'} px-2.5 py-0.5 rounded text-xs font-extrabold">
+                ${formatSignedRupees(filteredSum)}
+              </span>
+            </td>
+            <td></td>
+          </tr>
+        `;
+      }
+
+      // Render Category Totals Cards at Bottom
+      const totalsBox = document.getElementById('categoryTotalsBox');
+      totalsBox.innerHTML = '';
+      const categories = Object.keys(netByCategory);
+
+      if (categories.length === 0) {
+        totalsBox.innerHTML = `<p class="col-span-full text-xs text-[#183630]/60">No category totals yet.</p>`;
+        return;
+      }
+
+      categories.forEach(cat => {
+        const total = netByCategory[cat];
+        const isSelected = filter !== 'All' && filter === cat;
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-lg border transition ${
+          isSelected
+            ? 'bg-[#E5C690] border-[#183630]'
+            : 'bg-[#E3DAC9]/55 border-[#183630]/15'
+        }`;
+        card.innerHTML = `
+          <p class="text-[11px] font-bold uppercase tracking-wide text-[#183630]/75 truncate">${cat} Total</p>
+          <p class="text-base font-extrabold text-[#183630] mt-1">${formatSignedRupees(total)}</p>
+        `;
+        totalsBox.appendChild(card);
+      });
+    }
+
+    loadFinanceData();
+  </script>
+</body>
+</html>
